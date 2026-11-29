@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>skrz</title>
+
+    <!-- Google Fonts: Prompt, Noto Sans Thai & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Kanit:wght@300;400;500&family=Noto+Sans+Thai:wght@300;400;500;600&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Thai"', '"Inter"', 'sans-serif'],
+                        display: ['"Prompt"', '"Kanit"', '"Noto Sans Thai"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* ซ่อนเคอร์เซอร์มาตรฐานบนอุปกรณ์ที่รองรับเมาส์ */
+        @media (hover: hover) and (pointer: fine) {
+            body, a, button, input, [role="button"] {
+                cursor: none !important;
+            }
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: #ffffff;
+            background-color: #111827;
+            background-image: linear-gradient(135deg, #1e293b 0%, #0f172a 50%, #1e1b4b 100%);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* พื้นหลังหลักจากไฟล์ bg.png */
+        #bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image: url('bg.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.8s ease;
+        }
+
+        /* Vignette บางเบามากเพื่อให้ตัวอักษรอ่านง่ายโดยไม่บังภาพพื้นหลัง */
+        #bg-vignette {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            background: radial-gradient(circle at center, rgba(15, 23, 42, 0.12) 0%, rgba(15, 23, 42, 0.38) 100%);
+            pointer-events: none;
+        }
+
+        /* กระจกใสโปร่งแสงแบบคลีน มองทะลุเห็นพื้นหลังชัด */
+        .clear-glass {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+        }
+
+        .clear-glass-subtle {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+        }
+
+        .glass-input-pill {
+            background: rgba(255, 255, 255, 0.09);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .glass-input-pill:focus-within {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: rgba(255, 255, 255, 0.65);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.2), 0 0 0 3px rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-button-primary {
+            background: rgba(255, 255, 255, 0.92);
+            color: #0f172a;
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .glass-button-primary:hover:not(:disabled) {
+            background: #ffffff;
+            transform: translateY(-1.5px);
+            box-shadow: 0 12px 30px rgba(255, 255, 255, 0.28);
+        }
+
+        .glass-button-primary:active:not(:disabled) {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* เคอร์เซอร์กระพริบตอนพิมพ์ข้อความ */
+        .typing-cursor {
+            display: inline-block;
+            width: 2.5px;
+            height: 0.95em;
+            background-color: rgba(255, 255, 255, 0.95);
+            margin-left: 6px;
+            vertical-align: -0.1em;
+            animation: blinkCursor 0.9s steps(2, start) infinite;
+        }
+
+        @keyframes blinkCursor {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* แอนิเมชั่นสั่นเมื่อกรอกโค้ดไม่ถูกต้อง */
+        @keyframes shakeX {
+            0%, 100% { transform: translateX(0); }
+            18% { transform: translateX(-8px); }
+            36% { transform: translateX(8px); }
+            54% { transform: translateX(-6px); }
+            72% { transform: translateX(6px); }
+            90% { transform: translateX(-2px); }
+        }
+        .animate-shake {
+            animation: shakeX 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        }
+
+        /* ================= REALISTIC REDEMPTION ANIMATIONS ================= */
+        @keyframes scanBeam {
+            0% {
+                transform: translateX(-120%) skewX(-20deg);
+                opacity: 0;
+            }
+            20% {
+                opacity: 1;
+            }
+            80% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(260%) skewX(-20deg);
+                opacity: 0;
+            }
+        }
+        .scanning-beam {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 45%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), rgba(167, 243, 208, 0.65), transparent);
+            pointer-events: none;
+            animation: scanBeam 0.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        @keyframes unlockShockwave {
+            0% {
+                transform: translate(-50%, -50%) scale(0.2);
+                opacity: 0.85;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(3.2);
+                opacity: 0;
+            }
+        }
+        .animate-shockwave {
+            animation: unlockShockwave 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes screenUnlockFlash {
+            0% { opacity: 0; }
+            25% { opacity: 0.22; }
+            100% { opacity: 0; }
+        }
+        .animate-unlock-flash {
+            animation: screenUnlockFlash 0.7s ease-out forwards;
+        }
+
+        .perspective-stage {
+            perspective: 1200px;
+        }
+
+        @keyframes cardUnsealReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(28px) rotateX(-16deg) scale(0.92);
+                filter: blur(10px);
+            }
+            65% {
+                opacity: 1;
+                transform: translateY(-4px) rotateX(2deg) scale(1.01);
+                filter: blur(0px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) rotateX(0deg) scale(1);
+                filter: blur(0px);
+            }
+        }
+        .animate-card-unseal {
+            animation: cardUnsealReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes drawCheckmark {
+            0% { stroke-dashoffset: 32; }
+            100% { stroke-dashoffset: 0; }
+        }
+        .checkmark-path {
+            stroke-dasharray: 32;
+            stroke-dashoffset: 32;
+            animation: drawCheckmark 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+        }
+
+        /* แถบปรับเสียงสีขาวเรียบๆ */
+        input[type="range"].clean-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255, 255, 255, 0.25);
+            height: 3px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].clean-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ffffff;
+            transition: transform 0.2s ease;
+        }
+        input[type="range"].clean-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.25);
+        }
+
+        /* Equalizer Bars */
+        .eq-bar {
+            width: 2px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 99px;
+            transition: height 0.2s ease;
+        }
+        .eq-playing .eq-bar:nth-child(1) { animation: eqWave 0.85s ease-in-out infinite alternate; }
+        .eq-playing .eq-bar:nth-child(2) { animation: eqWave 0.55s ease-in-out infinite alternate 0.2s; }
+        .eq-playing .eq-bar:nth-child(3) { animation: eqWave 1.0s ease-in-out infinite alternate 0.1s; }
+        .eq-playing .eq-bar:nth-child(4) { animation: eqWave 0.7s ease-in-out infinite alternate 0.3s; }
+
+        @keyframes eqWave {
+            0% { height: 4px; }
+            100% { height: 13px; }
+        }
+
+        /* Smooth View Transition */
+        .view-panel {
+            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                        filter 0.45s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative selection:bg-white/25 selection:text-white">
+
+    <!-- ==================== 1. CUSTOM CURSOR ==================== -->
+    <div id="custom-cursor-dot" class="fixed top-0 left-0 w-1.5 h-1.5 bg-white rounded-full pointer-events-none z-[9999] hidden md:block -translate-x-1/2 -translate-y-1/2 transition-opacity duration-200"></div>
+    <div id="custom-cursor-ring" class="fixed top-0 left-0 w-8 h-8 border border-white/55 rounded-full pointer-events-none z-[9998] hidden md:block -translate-x-1/2 -translate-y-1/2 transition-[width,height,border-color,background-color] duration-200 ease-out"></div>
+
+    <!-- ==================== 2. BACKGROUND IMAGE & UNLOCK EFFECTS ==================== -->
+    <div id="bg-layer" aria-hidden="true"></div>
+    <div id="bg-vignette" aria-hidden="true"></div>
+    <div id="unlock-flash-overlay" class="fixed inset-0 z-[2] bg-white pointer-events-none opacity-0" aria-hidden="true"></div>
+
+    <!-- ==================== 3. FAST LOADING SCREEN (~0.65s) ==================== -->
+    <div id="loading-screen" class="fixed inset-0 z-[100] bg-slate-950/60 backdrop-blur-xl flex flex-col items-center justify-center transition-opacity duration-300 ease-out">
+        <div class="flex flex-col items-center">
+            <div class="w-8 h-8 rounded-full border-[1.5px] border-white/20 border-t-white animate-spin mb-4"></div>
+            <p class="font-display text-xs tracking-[0.25em] text-white/85 font-light">ดิสนัวแสงทอง</p>
+            <div class="w-32 h-[1.5px] bg-white/15 rounded-full overflow-hidden mt-2.5">
+                <div id="loading-progress" class="h-full w-0 bg-white transition-all duration-150 ease-out"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOP STATUS BAR ==================== -->
+    <header class="relative z-10 w-full max-w-5xl mx-auto px-5 py-5 flex items-center justify-between">
+        <span class="font-display text-xs tracking-widest text-white/80 font-light drop-shadow">This site develop By SKR @skr2026</span>
+
+        <div id="csv-status-badge" class="clear-glass-subtle px-3 py-1 rounded-full flex items-center gap-2 text-[11px] text-white/85 font-light">
+            <span id="csv-status-dot" class="w-1.5 h-1.5 rounded-full bg-white/50"></span>
+            <span id="csv-status-text">กำลังเชื่อมต่อข้อมูล...</span>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-6 py-8 perspective-stage">
+
+        <!-- Shockwave Ring Container -->
+        <div id="shockwave-anchor" class="fixed top-1/2 left-1/2 pointer-events-none z-20"></div>
+
+        <!-- ==========================================================
+             VIEW STATE 1: FRAMELESS HERO & REDEEM CODE (หน้าแรกไม่มีกรอบ)
+        =========================================================== -->
+        <section id="home-redeem-view" class="view-panel w-full max-w-lg text-center relative">
+            <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-normal tracking-wide text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)] min-h-[1.3em] flex items-center justify-center">
+                <span id="typewriter-text"></span><span class="typing-cursor" aria-hidden="true"></span>
+            </h1>
+
+            <div>
+            <p class="mt-3 text-xs sm:text-sm text-white/50 font-light tracking-wide drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
+                ระบบดาวน์โหลดไฟล์ส่วนบุคคล
+            </p>
+            </div>
+            <p class="mt-3 text-xs sm:text-sm text-white/85 font-light tracking-wide drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
+                กรอกรหัสโค้ดเพื่อปลดล็อกและดาวน์โหลดไฟล์ของคุณ
+            </p>
+
+            <form id="redeem-form" class="mt-8 max-w-sm mx-auto space-y-3.5" novalidate>
+                <!-- แถบช่วยทดลองเมื่อไม่มีไฟล์ info.csv จริงในหน้าพรีวิว -->
+                <div id="preview-hint" class="hidden clear-glass-subtle px-3.5 py-1.5 rounded-full inline-flex items-center justify-center gap-2.5 text-[11px] text-white/85">
+                    <span>โหมดพรีวิว</span>
+                    <span class="text-white/30">•</span>
+                    <button id="fill-sample-btn" type="button" class="interactive-target underline hover:text-white font-medium">
+                        ใส่รหัสทดสอบ TEST99889898
+                    </button>
+                </div>
+
+                <!-- ช่องกรอกรหัสพร้อมเอฟเฟกต์ลำแสงสแกน -->
+                <div id="input-box-wrapper" class="glass-input-pill relative rounded-2xl overflow-hidden">
+                    <div id="scan-beam" class="scanning-beam hidden"></div>
+
+                    <input
+                        id="code-input"
+                        type="text"
+                        autocomplete="off"
+                        spellcheck="false"
+                        placeholder="กรอกรหัสโค้ดที่นี่..."
+                        class="interactive-target relative z-10 w-full px-5 py-3.5 bg-transparent focus:outline-none text-center text-white placeholder-white/55 font-display text-base tracking-[0.14em] transition-all"
+                    >
+                </div>
+
+                <!-- แถบสถานะระหว่างตรวจสอบ/ถอดรหัส -->
+                <div id="verify-status-box" class="hidden items-center justify-center gap-2 text-xs text-emerald-200 font-display tracking-wide py-1">
+                    <span id="verify-spinner" class="w-3.5 h-3.5 rounded-full border-[1.5px] border-emerald-200/30 border-t-emerald-200 animate-spin"></span>
+                    <svg id="verify-check-icon" class="w-4 h-4 text-emerald-300 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline class="checkmark-path" points="20 6 9 17 4 12"/>
+                    </svg>
+                    <span id="verify-status-text">กำลังตรวจสอบรหัส...</span>
+                </div>
+
+                <!-- แจ้งเตือนเมื่อรหัสผิด -->
+                <p id="error-msg" class="hidden text-xs text-rose-200 bg-rose-950/55 backdrop-blur-md border border-rose-400/35 px-4 py-2 rounded-full inline-block">
+                    รหัสไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง
+                </p>
+
+                <!-- ปุ่ม Redeem Code -->
+                <div class="pt-1">
+                    <button id="submit-redeem-btn" type="submit" class="interactive-target glass-button-primary w-full py-3.5 px-7 rounded-2xl text-sm font-display font-medium tracking-wider inline-flex items-center justify-center gap-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.22)]">
+                        <span id="submit-btn-label">Redeem Code</span>
+                        <svg id="submit-btn-icon" class="w-4 h-4 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ==========================================================
+             VIEW STATE 2: FILE DETAIL ONLY VIEW (ซ่อนหน้าแรกทั้งหมด)
+        =========================================================== -->
+        <section id="file-detail-view" class="view-panel clear-glass hidden w-full max-w-md rounded-3xl p-8 sm:p-10">
+            <div class="mb-5 flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/15 border border-emerald-300/35 text-emerald-200 text-[11px] font-display tracking-wider">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    <span>REDEEMED • ปลดล็อกไฟล์สำเร็จ</span>
+                </span>
+                <span id="detail-code" class="font-mono text-[11px] text-white/55">TEST99889898</span>
+            </div>
+
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <span class="inline-block text-[11px] text-white/65 font-light tracking-wider mb-1">รายละเอียดไฟล์</span>
+                    <h2 id="detail-name" class="font-display text-2xl font-medium text-white break-words leading-snug">
+                        Test File
+                    </h2>
+                </div>
+                <div class="w-10 h-10 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0 text-white/90">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- กล่องรายละเอียด (Detail) -->
+            <div class="mt-5 p-4 rounded-2xl bg-white/[0.07] border border-white/15">
+                <p class="text-[11px] text-white/55 mb-1">คำอธิบาย</p>
+                <p id="detail-description" class="text-sm text-white/90 font-light leading-relaxed break-words">
+                    This is testing File
+                </p>
+            </div>
+
+            <!-- ข้อมูลผู้ส่ง (From) -->
+            <div class="mt-4 flex items-center justify-between text-xs text-white/75 px-1">
+                <span>จาก: <strong id="detail-from" class="font-medium text-white">skrz</strong></span>
+                <span class="text-white/50 text-[11px]">พร้อมดาวน์โหลด</span>
+            </div>
+
+            <!-- ปุ่มดาวน์โหลดไฟล์ -->
+            <div class="mt-7 space-y-2.5">
+                <a id="detail-download-btn" href="#" target="_blank" rel="noopener noreferrer" download class="interactive-target glass-button-primary w-full py-3.5 rounded-2xl text-sm font-display font-medium tracking-wide flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    <span>Download File</span>
+                </a>
+
+                <button id="back-to-redeem-btn" type="button" class="interactive-target w-full py-2.5 rounded-xl text-xs text-white/65 hover:text-white transition-colors font-light">
+                    ← ใส่โค้ดอื่น
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MINIMAL FOOTER ==================== -->
+    <footer class="relative z-10 w-full max-w-5xl mx-auto px-5 py-4 flex items-center justify-between text-[11px] text-white/55 font-light">
+        <span>เว็บไซต์ส่วนบุคคล @skr2026</span>
+        <span>คลิกหน้าจอเพื่อเล่นเพลง</span>
+    </footer>
+
+    <!-- ==================== 4. HIDDEN MINIMAL MUSIC PLAYER ==================== -->
+    <div id="music-widget" class="fixed bottom-4 right-4 z-40">
+        <div class="clear-glass rounded-full flex items-center overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
+            <button id="music-toggle-btn" type="button" aria-label="เครื่องเล่นเพลง" class="interactive-target w-11 h-11 rounded-full flex items-center justify-center shrink-0 text-white">
+                <div id="eq-bars" class="flex items-end gap-[2.5px] h-3.5">
+                    <span class="eq-bar h-1.5"></span>
+                    <span class="eq-bar h-3"></span>
+                    <span class="eq-bar h-2"></span>
+                    <span class="eq-bar h-2.5"></span>
+                </div>
+            </button>
+
+            <div id="music-panel" class="flex items-center gap-2.5 pr-4 max-w-0 opacity-0 pointer-events-none transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] whitespace-nowrap">
+                <div class="flex flex-col min-w-[82px] max-w-[105px] overflow-hidden">
+                    <span id="track-name" class="text-xs font-display text-white truncate">music1.mp3</span>
+                    <span id="track-state" class="text-[10px] text-white/65 font-light truncate">พร้อมเล่น</span>
+                </div>
+
+                <div class="flex items-center gap-1">
+                    <button id="prev-btn" type="button" aria-label="เพลงก่อนหน้า" class="interactive-target w-7 h-7 rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-white/10 transition-colors">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/>
+                        </svg>
+                    </button>
+
+                    <button id="play-btn" type="button" aria-label="เล่นหรือหยุด" class="interactive-target w-8 h-8 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white hover:bg-white/25 transition-colors">
+                        <svg id="play-icon" class="w-3.5 h-3.5 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+                            <polygon points="5 3 19 12 5 21 5 3"/>
+                        </svg>
+                        <svg id="pause-icon" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>
+                        </svg>
+                    </button>
+
+                    <button id="next-btn" type="button" aria-label="เพลงถัดไป" class="interactive-target w-7 h-7 rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-white/10 transition-colors">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="hidden sm:flex items-center gap-1.5 pl-1.5 border-l border-white/15">
+                    <input id="volume-range" type="range" min="0" max="1" step="0.02" value="0.45" aria-label="ระดับเสียง" class="interactive-target clean-slider w-14">
+                </div>
+
+                <button id="collapse-music-btn" type="button" aria-label="ซ่อนแถบเพลง" class="interactive-target w-6 h-6 rounded-full flex items-center justify-center text-white/60 hover:text-white">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="bg-audio" preload="metadata"></audio>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            /* ----------------------------------------------------------------
+               1. FAST LOADING SCREEN (~0.65s) & TYPEWRITER HERO
+            ---------------------------------------------------------------- */
+            const loadingScreen = document.getElementById('loading-screen');
+            const loadingProgress = document.getElementById('loading-progress');
+            const typewriterEl = document.getElementById('typewriter-text');
+            const heroTitleText = 'ดิสนัวแสงทอง';
+
+            let progress = 0;
+            const loadTimer = setInterval(() => {
+                progress += Math.floor(Math.random() * 24) + 28;
+                if (progress >= 100) {
+                    progress = 100;
+                    loadingProgress.style.width = '100%';
+                    clearInterval(loadTimer);
+                    setTimeout(() => {
+                        loadingScreen.classList.add('opacity-0', 'pointer-events-none');
+                        setTimeout(() => loadingScreen.remove(), 320);
+                        startTypewriter();
+                    }, 120);
+                } else {
+                    loadingProgress.style.width = progress + '%';
+                }
+            }, 60);
+
+            function startTypewriter() {
+                let idx = 0;
+                typewriterEl.textContent = '';
+                const typeInterval = setInterval(() => {
+                    typewriterEl.textContent += heroTitleText.charAt(idx);
+                    idx++;
+                    if (idx >= heroTitleText.length) {
+                        clearInterval(typeInterval);
+                    }
+                }, 90);
+            }
+
+            /* ----------------------------------------------------------------
+               2. CUSTOM CURSOR (Smooth Trailing Ring + Scale on Hover)
+            ---------------------------------------------------------------- */
+            const cursorDot = document.getElementById('custom-cursor-dot');
+            const cursorRing = document.getElementById('custom-cursor-ring');
+            const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+            if (isFinePointer && cursorDot && cursorRing) {
+                let mouseX = window.innerWidth / 2;
+                let mouseY = window.innerHeight / 2;
+                let ringX = mouseX;
+                let ringY = mouseY;
+
+                document.addEventListener('mousemove', (e) => {
+                    mouseX = e.clientX;
+                    mouseY = e.clientY;
+                    cursorDot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`;
+
+                    const hovered = e.target.closest('button, a, input, .interactive-target');
+                    if (hovered) {
+                        cursorRing.style.width = '44px';
+                        cursorRing.style.height = '44px';
+                        cursorRing.style.borderColor = 'rgba(255, 255, 255, 0.9)';
+                        cursorRing.style.backgroundColor = 'rgba(255, 255, 255, 0.12)';
+                    } else {
+                        cursorRing.style.width = '32px';
+                        cursorRing.style.height = '32px';
+                        cursorRing.style.borderColor = 'rgba(255, 255, 255, 0.55)';
+                        cursorRing.style.backgroundColor = 'transparent';
+                    }
+                });
+
+                document.addEventListener('mouseleave', () => {
+                    cursorDot.style.opacity = '0';
+                    cursorRing.style.opacity = '0';
+                });
+
+                document.addEventListener('mouseenter', () => {
+                    cursorDot.style.opacity = '1';
+                    cursorRing.style.opacity = '1';
+                });
+
+                function animateCursor() {
+                    ringX += (mouseX - ringX) * 0.2;
+                    ringY += (mouseY - ringY) * 0.2;
+                    cursorRing.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
+                    requestAnimationFrame(animateCursor);
+                }
+                requestAnimationFrame(animateCursor);
+            }
+
+            /* ----------------------------------------------------------------
+               3. FETCH & PARSE info.csv (WITH FALLBACK)
+            ---------------------------------------------------------------- */
+            const csvStatusDot = document.getElementById('csv-status-dot');
+            const csvStatusText = document.getElementById('csv-status-text');
+            const previewHint = document.getElementById('preview-hint');
+
+            const fallbackCSV = `Name,Code,File,Detail,From
+Test File,TEST99889898,https://www.google.com/url?sa=t&source=web&rct=j&opi=89978449&url=https://www.roblox.com/home&ved=2ahUKEwjV18yT64KTAxXq3TgGHcP5L9UQFnoECAwQAQ&usg=AOvVaw306q6V6mK5X2J2s-mI_F1D,This is testing File,skrz`;
+
+            let csvRecords = [];
+            let usingFallback = false;
+
+            function parseCSVRow(row) {
+                const cols = [];
+                let current = '';
+                let inQuotes = false;
+                for (let i = 0; i < row.length; i++) {
+                    const ch = row[i];
+                    if (ch === '"' && row[i + 1] === '"') {
+                        current += '"';
+                        i++;
+                    } else if (ch === '"') {
+                        inQuotes = !inQuotes;
+                    } else if (ch === ',' && !inQuotes) {
+                        cols.push(current.trim());
+                        current = '';
+                    } else {
+                        current += ch;
+                    }
+                }
+                cols.push(current.trim());
+                return cols;
+            }
+
+            function parseCSVText(text) {
+                const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(line => line.trim() !== '');
+                if (lines.length < 2) return [];
+
+                const headers = parseCSVRow(lines[0]).map(h => h.toLowerCase());
+                const nameIdx = headers.indexOf('name');
+                const codeIdx = headers.indexOf('code');
+                const fileIdx = headers.indexOf('file');
+                const detailIdx = headers.indexOf('detail');
+                const fromIdx = headers.indexOf('from');
+
+                const results = [];
+                for (let i = 1; i < lines.length; i++) {
+                    const cols = parseCSVRow(lines[i]);
+                    const code = cols[codeIdx >= 0 ? codeIdx : 1] || '';
+                    if (!code) continue;
+
+                    results.push({
+                        name: cols[nameIdx >= 0 ? nameIdx : 0] || 'Untitled File',
+                        code: code,
+                        file: cols[fileIdx >= 0 ? fileIdx : 2] || '#',
+                        detail: cols[detailIdx >= 0 ? detailIdx : 3] || 'ไม่มีคำอธิบายเพิ่มเติม',
+                        from: cols[fromIdx >= 0 ? fromIdx : 4] || 'ไม่ระบุผู้ส่ง'
+                    });
+                }
+                return results;
+            }
+
+            async function fetchInfoCSV() {
+                try {
+                    const response = await fetch('info.csv', { cache: 'no-store' });
+                    if (!response.ok) throw new Error('info.csv not found');
+                    const text = await response.text();
+                    const parsed = parseCSVText(text);
+                    if (parsed.length === 0) throw new Error('info.csv is empty');
+
+                    csvRecords = parsed;
+                    usingFallback = false;
+                    csvStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+                    csvStatusText.textContent = `พร้อมใช้งาน (${csvRecords.length} รายการ)`;
+                    previewHint.classList.add('hidden');
+                } catch (err) {
+                    csvRecords = parseCSVText(fallbackCSV);
+                    usingFallback = true;
+                    csvStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-300';
+                    csvStatusText.textContent = 'โหมดตัวอย่าง (info.csv)';
+                    previewHint.classList.remove('hidden');
+                }
+            }
+
+            fetchInfoCSV();
+
+            /* ----------------------------------------------------------------
+               4. REALISTIC REDEMPTION SEQUENCE & VIEW SWITCHING
+            ---------------------------------------------------------------- */
+            const homeRedeemView = document.getElementById('home-redeem-view');
+            const fileDetailView = document.getElementById('file-detail-view');
+            const bgLayer = document.getElementById('bg-layer');
+            const unlockFlashOverlay = document.getElementById('unlock-flash-overlay');
+            const shockwaveAnchor = document.getElementById('shockwave-anchor');
+
+            const redeemForm = document.getElementById('redeem-form');
+            const codeInput = document.getElementById('code-input');
+            const inputBoxWrapper = document.getElementById('input-box-wrapper');
+            const scanBeam = document.getElementById('scan-beam');
+            const errorMsg = document.getElementById('error-msg');
+            const fillSampleBtn = document.getElementById('fill-sample-btn');
+
+            const verifyStatusBox = document.getElementById('verify-status-box');
+            const verifySpinner = document.getElementById('verify-spinner');
+            const verifyCheckIcon = document.getElementById('verify-check-icon');
+            const verifyStatusText = document.getElementById('verify-status-text');
+
+            const submitRedeemBtn = document.getElementById('submit-redeem-btn');
+            const submitBtnLabel = document.getElementById('submit-btn-label');
+            const submitBtnIcon = document.getElementById('submit-btn-icon');
+
+            const detailName = document.getElementById('detail-name');
+            const detailDescription = document.getElementById('detail-description');
+            const detailFrom = document.getElementById('detail-from');
+            const detailCode = document.getElementById('detail-code');
+            const detailDownloadBtn = document.getElementById('detail-download-btn');
+            const backToRedeemBtn = document.getElementById('back-to-redeem-btn');
+
+            let isRedeeming = false;
+            const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+            if (fillSampleBtn) {
+                fillSampleBtn.addEventListener('click', () => {
+                    if (isRedeeming) return;
+                    codeInput.value = 'TEST99889898';
+                    errorMsg.classList.add('hidden');
+                    codeInput.focus();
+                });
+            }
+
+            codeInput.addEventListener('input', () => {
+                errorMsg.classList.add('hidden');
+            });
+
+            function showInputError(text) {
+                errorMsg.textContent = text;
+                errorMsg.classList.remove('hidden');
+                inputBoxWrapper.classList.remove('animate-shake');
+                void inputBoxWrapper.offsetWidth;
+                inputBoxWrapper.classList.add('animate-shake');
+            }
+
+            function triggerShockwaveEffect() {
+                const wave = document.createElement('div');
+                wave.className = 'w-48 h-48 rounded-full border border-emerald-200/75 bg-emerald-300/10 animate-shockwave';
+                shockwaveAnchor.appendChild(wave);
+                setTimeout(() => wave.remove(), 950);
+
+                unlockFlashOverlay.classList.remove('animate-unlock-flash');
+                void unlockFlashOverlay.offsetWidth;
+                unlockFlashOverlay.classList.add('animate-unlock-flash');
+
+                bgLayer.style.transform = 'scale(1.03)';
+            }
+
+            function resetRedeemControls() {
+                isRedeeming = false;
+                codeInput.disabled = false;
+                submitRedeemBtn.disabled = false;
+                submitBtnLabel.textContent = 'Redeem Code';
+                submitBtnIcon.classList.remove('hidden');
+                scanBeam.classList.add('hidden');
+                verifyStatusBox.classList.add('hidden');
+                verifyStatusBox.classList.remove('flex');
+                verifySpinner.classList.remove('hidden');
+                verifyCheckIcon.classList.add('hidden');
+                inputBoxWrapper.style.borderColor = '';
+                inputBoxWrapper.style.boxShadow = '';
+            }
+
+            async function runRealisticRedeemSequence(record) {
+                isRedeeming = true;
+                codeInput.disabled = true;
+                submitRedeemBtn.disabled = true;
+                errorMsg.classList.add('hidden');
+
+                // Phase 1: สแกนและตรวจสอบรหัส
+                scanBeam.classList.remove('hidden');
+                submitBtnLabel.textContent = 'กำลังตรวจสอบ...';
+                submitBtnIcon.classList.add('hidden');
+
+                verifyStatusBox.classList.remove('hidden');
+                verifyStatusBox.classList.add('flex');
+                verifySpinner.classList.remove('hidden');
+                verifyCheckIcon.classList.add('hidden');
+                verifyStatusText.textContent = 'กำลังตรวจสอบรหัส...';
+
+                await wait(480);
+
+                // Phase 2: ถอดรหัสสิทธิ์การเข้าถึง
+                verifyStatusText.textContent = 'ถอดรหัสสิทธิ์การเข้าถึง...';
+                inputBoxWrapper.style.borderColor = 'rgba(167, 243, 208, 0.65)';
+                inputBoxWrapper.style.boxShadow = '0 0 24px rgba(167, 243, 208, 0.22)';
+
+                await wait(480);
+
+                // Phase 3: ยืนยันสำเร็จ + คลื่นแสงปลดล็อก
+                scanBeam.classList.add('hidden');
+                verifySpinner.classList.add('hidden');
+                verifyCheckIcon.classList.remove('hidden');
+                verifyStatusText.textContent = 'ยืนยันรหัสสำเร็จ!';
+                submitBtnLabel.textContent = 'ปลดล็อกสำเร็จ';
+                triggerShockwaveEffect();
+
+                await wait(450);
+
+                // Phase 4: ซ่อนหน้าแรกและคลี่เปิดการ์ดรายละเอียดไฟล์แบบ 3 มิติ
+                detailName.textContent = record.name;
+                detailDescription.textContent = record.detail;
+                detailFrom.textContent = record.from;
+                detailCode.textContent = record.code;
+                detailDownloadBtn.href = record.file;
+
+                homeRedeemView.classList.add('opacity-0', 'scale-90', 'blur-sm', 'pointer-events-none');
+
+                await wait(320);
+
+                homeRedeemView.classList.add('hidden');
+                fileDetailView.classList.remove('hidden', 'animate-card-unseal');
+                void fileDetailView.offsetWidth;
+                fileDetailView.classList.add('animate-card-unseal');
+                isRedeeming = false;
+            }
+
+            backToRedeemBtn.addEventListener('click', () => {
+                fileDetailView.classList.add('opacity-0', 'scale-95');
+                bgLayer.style.transform = 'scale(1)';
+
+                setTimeout(() => {
+                    fileDetailView.classList.add('hidden');
+                    fileDetailView.classList.remove('opacity-0', 'scale-95', 'animate-card-unseal');
+
+                    codeInput.value = '';
+                    errorMsg.classList.add('hidden');
+                    resetRedeemControls();
+
+                    homeRedeemView.classList.remove('hidden', 'pointer-events-none');
+                    void homeRedeemView.offsetWidth;
+                    homeRedeemView.classList.remove('opacity-0', 'scale-90', 'blur-sm');
+                    codeInput.focus();
+                }, 300);
+            });
+
+            redeemForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (isRedeeming) return;
+
+                const inputVal = codeInput.value.trim();
+
+                if (!inputVal) {
+                    showInputError('กรุณากรอกรหัสโค้ดก่อนกด Redeem Code');
+                    codeInput.focus();
+                    return;
+                }
+
+                if (!usingFallback) {
+                    await fetchInfoCSV();
+                }
+
+                const found = csvRecords.find(
+                    item => item.code.trim().toLowerCase() === inputVal.toLowerCase()
+                );
+
+                if (!found) {
+                    showInputError('รหัสไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง');
+                    return;
+                }
+
+                await runRealisticRedeemSequence(found);
+            });
+
+            /* ----------------------------------------------------------------
+               5. MINIMAL COLLAPSIBLE MUSIC PLAYER (music1, music2, music3)
+            ---------------------------------------------------------------- */
+            const tracks = [
+                { title: 'music1.mp3', src: 'music1.mp3' },
+                { title: 'music2.mp3', src: 'music2.mp3' },
+                { title: 'music3.mp3', src: 'music3.mp3' }
+            ];
+
+            const audio = document.getElementById('bg-audio');
+            const musicWidget = document.getElementById('music-widget');
+            const musicPanel = document.getElementById('music-panel');
+            const musicToggleBtn = document.getElementById('music-toggle-btn');
+            const collapseMusicBtn = document.getElementById('collapse-music-btn');
+
+            const playBtn = document.getElementById('play-btn');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const volumeRange = document.getElementById('volume-range');
+
+            const playIcon = document.getElementById('play-icon');
+            const pauseIcon = document.getElementById('pause-icon');
+            const eqBars = document.getElementById('eq-bars');
+            const trackNameEl = document.getElementById('track-name');
+            const trackStateEl = document.getElementById('track-state');
+
+            let trackIdx = 0;
+            let playing = false;
+            let panelOpen = false;
+            let interacted = false;
+            let errorStreak = 0;
+
+            audio.volume = parseFloat(volumeRange.value);
+
+            function setPanelOpen(open) {
+                panelOpen = open;
+                if (open) {
+                    musicPanel.classList.remove('max-w-0', 'opacity-0', 'pointer-events-none');
+                    musicPanel.classList.add('max-w-[330px]', 'opacity-100', 'pointer-events-auto');
+                } else {
+                    musicPanel.classList.add('max-w-0', 'opacity-0', 'pointer-events-none');
+                    musicPanel.classList.remove('max-w-[330px]', 'opacity-100', 'pointer-events-auto');
+                }
+            }
+
+            musicWidget.addEventListener('mouseenter', () => {
+                if (isFinePointer) setPanelOpen(true);
+            });
+            musicWidget.addEventListener('mouseleave', () => {
+                if (isFinePointer) setPanelOpen(false);
+            });
+
+            musicToggleBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                setPanelOpen(!panelOpen);
+                if (!playing) startTrack(trackIdx);
+            });
+
+            collapseMusicBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                setPanelOpen(false);
+            });
+
+            function syncMusicUI(isPlayingNow) {
+                playing = isPlayingNow;
+                if (isPlayingNow) {
+                    playIcon.classList.add('hidden');
+                    pauseIcon.classList.remove('hidden');
+                    eqBars.classList.add('eq-playing');
+                    trackStateEl.textContent = 'กำลังเล่น';
+                } else {
+                    playIcon.classList.remove('hidden');
+                    pauseIcon.classList.add('hidden');
+                    eqBars.classList.remove('eq-playing');
+                    if (trackStateEl.textContent === 'กำลังเล่น') {
+                        trackStateEl.textContent = 'หยุดชั่วคราว';
+                    }
+                }
+            }
+
+            function loadTrack(idx) {
+                trackIdx = (idx + tracks.length) % tracks.length;
+                trackNameEl.textContent = tracks[trackIdx].title;
+                audio.src = tracks[trackIdx].src;
+            }
+
+            async function startTrack(idx) {
+                if (typeof idx === 'number' && idx !== trackIdx) {
+                    loadTrack(idx);
+                } else if (!audio.src) {
+                    loadTrack(trackIdx);
+                }
+
+                try {
+                    await audio.play();
+                    errorStreak = 0;
+                    syncMusicUI(true);
+                } catch (err) {
+                    syncMusicUI(false);
+                    trackStateEl.textContent = 'ไม่พบไฟล์เพลง';
+                }
+            }
+
+            playBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (playing) {
+                    audio.pause();
+                    syncMusicUI(false);
+                } else {
+                    startTrack(trackIdx);
+                }
+            });
+
+            prevBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                errorStreak = 0;
+                startTrack(trackIdx - 1);
+            });
+
+            nextBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                errorStreak = 0;
+                startTrack(trackIdx + 1);
+            });
+
+            volumeRange.addEventListener('input', (e) => {
+                audio.volume = parseFloat(e.target.value);
+            });
+
+            audio.addEventListener('ended', () => {
+                startTrack(trackIdx + 1);
+            });
+
+            audio.addEventListener('error', () => {
+                syncMusicUI(false);
+                errorStreak++;
+                if (errorStreak < tracks.length) {
+                    loadTrack(trackIdx + 1);
+                    if (interacted) {
+                        audio.play().then(() => {
+                            errorStreak = 0;
+                            syncMusicUI(true);
+                        }).catch(() => {
+                            trackStateEl.textContent = 'ไม่พบไฟล์เพลง';
+                        });
+                    }
+                } else {
+                    trackStateEl.textContent = 'ไม่พบไฟล์เพลง';
+                }
+            });
+
+            loadTrack(0);
+
+            const autoStartOnInteract = (e) => {
+                if (interacted) return;
+                interacted = true;
+                if (!e.target.closest('#music-widget')) {
+                    startTrack(0);
+                }
+                document.removeEventListener('click', autoStartOnInteract);
+                document.removeEventListener('keydown', autoStartOnInteract);
+            };
+
+            document.addEventListener('click', autoStartOnInteract);
+            document.addEventListener('keydown', autoStartOnInteract);
+        });
+    </script>
+</body>
+</html>
